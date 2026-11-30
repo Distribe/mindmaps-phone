@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cNyyjuoRQk7ZLAgbJS+VT4ptjp3oFmgKIdUlC4DO+lg=' 'sha256-c4XHmFoSj4GhHAnz8d1GVeY+Oqmm/GrGuu2qWobwzK8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xnXw6YDsKAz/JWhzNf7gii9ZqRXtSr3JPA+G0Rbj068=' 'sha256-3Ybx4C4fOup9VK//3O5WjpYASovoCR7Pxk2KJYyPLgw='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1149,7 +1149,7 @@ body.drop7 #mapName{min-width:60px}
 (() => {
   'use strict';
   const CFG_KEY = 'mmphone.v1', API = 'https://api.github.com', ROUNDS = 600000;
-  const P = window.PHONE = {on: true, version: '50 (30 Nov 2026, 13:58)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
+  const P = window.PHONE = {on: true, version: '51 (30 Nov 2026, 13:59)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
   let token = '', cfg = null, cur = null, saving = null, again = false, retryT = 0, saveT = 0, hiddenAt = 0;
 
   /* ---------- the key, locked with the passcode ---------- */
@@ -6158,11 +6158,16 @@ function renderMinimap(live) {
     const k = mmFit(boxes, sr).k;
     let h = '<g id="mmG">';
     const own = prefs.mmColor === 'card';   // (right-click the minimap to choose: by group, or by the cards' own colours)
-    const notWhite = c => {   // very light cards show no lighter than a light grey, so white ones stand out from the minimap's background
+    // Every card keeps a minimum contrast with white (1.6 to 1: white itself becomes a light grey): one too close to
+    // white is darkened just enough, keeping its hue, so pale cards (white, pale yellow...) stand out from the background.
+    const notWhite = c => {
       const m = String(c).match(/^#([0-9a-f]{6})$/i), v = m ? [0, 8, 16].map(s => parseInt(m[1], 16) >> (16 - s) & 255) : (String(c).match(/\d+/g) || []).slice(0, 3).map(Number);
       if (v.length < 3) return c;
-      const lo = Math.min(...v), TOP = 204;   // (judged by its palest channel: only whites and near-whites change, not yellows or blues)
-      return lo <= TOP ? c : `rgb(${v.map(x => Math.round(x * TOP / lo)).join(',')})`;
+      const lin = v.map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; });
+      const L = .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2], MAX = 1.05 / 1.6 - .05;   // (the lightest allowed: a contrast of 1.6 with white)
+      if (L <= MAX) return c;
+      const s = x => { x *= MAX / L; return Math.round(255 * (x <= .0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - .055)); };
+      return `rgb(${lin.map(s).join(',')})`;
     };
     for (const {n, b} of boxes) {
       const c = own ? notWhite(cardFill(n.color)) : primaryTag(n) ? tagColor(primaryTag(n)) : '#a29e96';
