@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FwJznny838M0ErphMTDh6WqXGK8ORD/48j2Okhy80xA=' 'sha256-rjKsMWqp6JbivzVbg99KJZKzh47ay+PcD3BB6zI8jOQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cNyyjuoRQk7ZLAgbJS+VT4ptjp3oFmgKIdUlC4DO+lg=' 'sha256-c4XHmFoSj4GhHAnz8d1GVeY+Oqmm/GrGuu2qWobwzK8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1149,7 +1149,7 @@ body.drop7 #mapName{min-width:60px}
 (() => {
   'use strict';
   const CFG_KEY = 'mmphone.v1', API = 'https://api.github.com', ROUNDS = 600000;
-  const P = window.PHONE = {on: true, version: '49 (30 Nov 2026, 13:56)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
+  const P = window.PHONE = {on: true, version: '50 (30 Nov 2026, 13:58)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
   let token = '', cfg = null, cur = null, saving = null, again = false, retryT = 0, saveT = 0, hiddenAt = 0;
 
   /* ---------- the key, locked with the passcode ---------- */
@@ -6158,10 +6158,16 @@ function renderMinimap(live) {
     const k = mmFit(boxes, sr).k;
     let h = '<g id="mmG">';
     const own = prefs.mmColor === 'card';   // (right-click the minimap to choose: by group, or by the cards' own colours)
+    const notWhite = c => {   // very light cards show no lighter than a light grey, so white ones stand out from the minimap's background
+      const m = String(c).match(/^#([0-9a-f]{6})$/i), v = m ? [0, 8, 16].map(s => parseInt(m[1], 16) >> (16 - s) & 255) : (String(c).match(/\d+/g) || []).slice(0, 3).map(Number);
+      if (v.length < 3) return c;
+      const lo = Math.min(...v), TOP = 204;   // (judged by its palest channel: only whites and near-whites change, not yellows or blues)
+      return lo <= TOP ? c : `rgb(${v.map(x => Math.round(x * TOP / lo)).join(',')})`;
+    };
     for (const {n, b} of boxes) {
-      const c = own ? cardFill(n.color) : primaryTag(n) ? tagColor(primaryTag(n)) : '#a29e96';
+      const c = own ? notWhite(cardFill(n.color)) : primaryTag(n) ? tagColor(primaryTag(n)) : '#a29e96';
       const dim = !lit(n) || (fs && !fs.has(n.id));
-      h += `<rect x="${b.x}" y="${b.y}" width="${Math.max(2 / k, b.w)}" height="${Math.max(2 / k, b.h)}" rx="${1 / k}" fill="${c}"${own ? ' stroke="rgba(0,0,0,.42)" stroke-width=".8" vector-effect="non-scaling-stroke"' : ''} opacity="${[null, .25, .1, .05][tierFade(n, tc)] || (dim ? .2 : isSel('node', n.id) ? 1 : own ? .9 : .7)}"/>`;
+      h += `<rect x="${b.x}" y="${b.y}" width="${Math.max(2 / k, b.w)}" height="${Math.max(2 / k, b.h)}" rx="${1 / k}" fill="${c}"opacity="${[null, .25, .1, .05][tierFade(n, tc)] || (dim ? .2 : isSel('node', n.id) ? 1 : own ? .9 : .7)}"/>`;
     }
     $('#mmSvg').innerHTML = h + '</g><rect class="vp" rx="2"/>';
   } else mmFit(boxes, sr);
