@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f2V2wMTbgBXSVZ1GOjbMKhC6BTh384X3tGYYQwwGqeU=' 'sha256-ppWt0EhZh6LMbh+RtI4eRKL7mM4GUHGm8TU6LpQ/YVM='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gdiP18LaHvml9p6JH1shGr0VtegsfskkTTacVgwm0yc=' 'sha256-D13aos4iZiYMC/+9ANDbBFesdIrCNZcEMkkM5GjL0W8='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1149,7 +1149,7 @@ body.drop7 #mapName{min-width:60px}
 (() => {
   'use strict';
   const CFG_KEY = 'mmphone.v1', API = 'https://api.github.com', ROUNDS = 600000;
-  const P = window.PHONE = {on: true, version: '52 (30 Nov 2026, 14:01)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
+  const P = window.PHONE = {on: true, version: '53 (30 Nov 2026, 14:02)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
   let token = '', cfg = null, cur = null, saving = null, again = false, retryT = 0, saveT = 0, hiddenAt = 0;
 
   /* ---------- the key, locked with the passcode ---------- */
@@ -6158,15 +6158,16 @@ function renderMinimap(live) {
     const k = mmFit(boxes, sr).k;
     let h = '<g id="mmG">';
     const own = prefs.mmColor === 'card';   // (right-click the minimap to choose: by group, or by the cards' own colours)
-    // The minimap's colours are a little greyer than the map's (70% of their saturation), so it doesn't catch the eye.
-    // By the cards' own colours, every card also keeps a minimum contrast with white (1.6 to 1: white itself becomes a
+    // The minimap's colours are a little greyer than the map's (70% of their saturation and contrast), so it doesn't
+    // catch the eye. Then, by the cards' own colours, every card also keeps a minimum contrast with white (1.6 to 1: white itself becomes a
     // light grey): one too close to white is darkened just enough, keeping its hue, so pale cards stand out.
     const mmShade = (c, floor) => {
       const m = String(c).match(/^#([0-9a-f]{6})$/i);
       let v = m ? [0, 8, 16].map(s => parseInt(m[1], 16) >> (16 - s) & 255) : (String(c).match(/\d+/g) || []).slice(0, 3).map(Number);
       if (v.length < 3) return c;
-      const g = v[0] * .299 + v[1] * .587 + v[2] * .114, SAT = .7;
+      const g = v[0] * .299 + v[1] * .587 + v[2] * .114, SAT = .7, CON = .7;
       v = v.map(x => clamp(g + (x - g) * SAT, 0, 255));
+      v = v.map(x => 128 + (x - 128) * CON);   // and 70% of their contrast: very dark cards come up a little towards mid-grey (as light ones come down)
       const lin = v.map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; });
       const L = .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2], MAX = 1.05 / 1.6 - .05;   // (the lightest allowed: a contrast of 1.6 with white)
       const f = floor && L > MAX ? MAX / L : 1;
