@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wk+uknND3XIKx/ThhAH4M4xWXd7GRc3PrbJJbJuSBqw=' 'sha256-XdVDI0pAl7WDHKYgosleXWNAJe+9wabWpN0NTWR6QPs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FwJznny838M0ErphMTDh6WqXGK8ORD/48j2Okhy80xA=' 'sha256-rjKsMWqp6JbivzVbg99KJZKzh47ay+PcD3BB6zI8jOQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1149,7 +1149,7 @@ body.drop7 #mapName{min-width:60px}
 (() => {
   'use strict';
   const CFG_KEY = 'mmphone.v1', API = 'https://api.github.com', ROUNDS = 600000;
-  const P = window.PHONE = {on: true, version: '48 (30 Nov 2026, 13:53)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
+  const P = window.PHONE = {on: true, version: '49 (30 Nov 2026, 13:56)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
   let token = '', cfg = null, cur = null, saving = null, again = false, retryT = 0, saveT = 0, hiddenAt = 0;
 
   /* ---------- the key, locked with the passcode ---------- */
@@ -6161,7 +6161,7 @@ function renderMinimap(live) {
     for (const {n, b} of boxes) {
       const c = own ? cardFill(n.color) : primaryTag(n) ? tagColor(primaryTag(n)) : '#a29e96';
       const dim = !lit(n) || (fs && !fs.has(n.id));
-      h += `<rect x="${b.x}" y="${b.y}" width="${Math.max(2 / k, b.w)}" height="${Math.max(2 / k, b.h)}" rx="${1 / k}" fill="${c}"${own ? ' stroke="rgba(0,0,0,.28)" stroke-width=".6" vector-effect="non-scaling-stroke"' : ''} opacity="${[null, .25, .1, .05][tierFade(n, tc)] || (dim ? .2 : isSel('node', n.id) ? 1 : own ? .9 : .7)}"/>`;
+      h += `<rect x="${b.x}" y="${b.y}" width="${Math.max(2 / k, b.w)}" height="${Math.max(2 / k, b.h)}" rx="${1 / k}" fill="${c}"${own ? ' stroke="rgba(0,0,0,.42)" stroke-width=".8" vector-effect="non-scaling-stroke"' : ''} opacity="${[null, .25, .1, .05][tierFade(n, tc)] || (dim ? .2 : isSel('node', n.id) ? 1 : own ? .9 : .7)}"/>`;
     }
     $('#mmSvg').innerHTML = h + '</g><rect class="vp" rx="2"/>';
   } else mmFit(boxes, sr);
