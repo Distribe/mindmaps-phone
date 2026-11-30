@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zk0NQWxpKCt4h6cRXONVmOHWkXynAneVU7SLvwjujis=' 'sha256-YmuG4DkmC7a3ufUuffzpFRXNWuVepF0AdRi2BpiEpRQ='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wk+uknND3XIKx/ThhAH4M4xWXd7GRc3PrbJJbJuSBqw=' 'sha256-XdVDI0pAl7WDHKYgosleXWNAJe+9wabWpN0NTWR6QPs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -574,10 +574,11 @@ body.ref #btnClip,body.ref #btnSleeve,body.ref #btnDraft,body.ref #btnSave,body.
 body.ref #detail [data-act="edit"],body.ref #detail [data-o="edit"],body.ref #detail .tagin{display:none}
 #sendMenu,#clipMenu,#slvMenu{position:fixed;z-index:96;min-width:220px;padding:6px;background:var(--glass-solid);display:flex;flex-direction:column;gap:2px}
 #sendMenu[hidden],#clipMenu[hidden],#slvMenu[hidden]{display:none}
-#sendMenu .btn,#clipMenu .btn,#slvMenu .btn,#tabMenu .btn{justify-content:flex-start;width:100%}
-#tabMenu{position:fixed;z-index:60;min-width:220px;max-width:320px;padding:6px;display:flex;flex-direction:column;gap:2px}
-#tabMenu[hidden]{display:none}
-#tabMenu .muted{padding:4px 8px;font-size:.9em;white-space:normal}
+#sendMenu .btn,#clipMenu .btn,#slvMenu .btn,#tabMenu .btn,#mmMenu .btn{justify-content:flex-start;width:100%}
+#tabMenu,#mmMenu{position:fixed;z-index:60;min-width:220px;max-width:320px;padding:6px;display:flex;flex-direction:column;gap:2px}
+#tabMenu[hidden],#mmMenu[hidden]{display:none}
+#tabMenu .muted,#mmMenu .muted{padding:4px 8px;font-size:.9em;white-space:normal}
+#mmMenu .tick{display:inline-block;width:1.2em;flex:none}
 #slvMenu{min-width:190px}
 #slvMenu .btn.on{background:var(--hover,rgba(127,127,127,.18))}
 #slvMenu .slvCols{display:flex;gap:7px;padding:7px 10px}
@@ -1130,6 +1131,7 @@ body.drop7 #mapName{min-width:60px}
 <div id="sendMenu" class="panel" hidden></div>
 <div id="clipMenu" class="panel" hidden></div>
 <div id="tabMenu" class="panel" hidden></div>
+<div id="mmMenu" class="panel" hidden></div>
 <div id="slvMenu" class="panel" hidden></div>
 <div id="refGhost" hidden></div>
 
@@ -1147,7 +1149,7 @@ body.drop7 #mapName{min-width:60px}
 (() => {
   'use strict';
   const CFG_KEY = 'mmphone.v1', API = 'https://api.github.com', ROUNDS = 600000;
-  const P = window.PHONE = {on: true, version: '47 (26 Nov 2026, 17:40)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
+  const P = window.PHONE = {on: true, version: '48 (30 Nov 2026, 13:53)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
   let token = '', cfg = null, cur = null, saving = null, again = false, retryT = 0, saveT = 0, hiddenAt = 0;
 
   /* ---------- the key, locked with the passcode ---------- */
@@ -2089,7 +2091,8 @@ function loadPrefs() {
     lineShape: p.lineShape === 'straight' ? 'straight' : 'curved', lineWide: !!p.lineWide,   // new lines
     fSat: clamp(Number(p.fSat ?? 100), 0, 150), fWarm: clamp(Number(p.fWarm) || 0, -50, 50), fLight: clamp(Number(p.fLight) || 0, -40, 40),
     findOrder: Array.isArray(p.findOrder) ? p.findOrder.map(String).slice(0, 300) : [], findOff: Array.isArray(p.findOff) ? p.findOff.map(String).slice(0, 300) : [],   // search: the parts of a card in your order, and the ones left out
-    findCase: !!p.findCase, findWord: !!p.findWord, findSort: p.findSort === 'place' ? 'place' : 'field'   // search: match case, whole words only, results by that order or by place
+    findCase: !!p.findCase, findWord: !!p.findWord, findSort: p.findSort === 'place' ? 'place' : 'field',   // search: match case, whole words only, results by that order or by place
+    mmColor: p.mmColor === 'card' ? 'card' : 'group'   // the minimap: cards coloured by their group, or by their own colour
   };
 }
 let prefs = loadPrefs();
@@ -6154,10 +6157,11 @@ function renderMinimap(live) {
   if (!live || !$('#mmG')) {   // a full redraw: the cards, in map units (sizes at least 2px at the current scale)
     const k = mmFit(boxes, sr).k;
     let h = '<g id="mmG">';
+    const own = prefs.mmColor === 'card';   // (right-click the minimap to choose: by group, or by the cards' own colours)
     for (const {n, b} of boxes) {
-      const c = primaryTag(n) ? tagColor(primaryTag(n)) : '#a29e96';
+      const c = own ? cardFill(n.color) : primaryTag(n) ? tagColor(primaryTag(n)) : '#a29e96';
       const dim = !lit(n) || (fs && !fs.has(n.id));
-      h += `<rect x="${b.x}" y="${b.y}" width="${Math.max(2 / k, b.w)}" height="${Math.max(2 / k, b.h)}" rx="${1 / k}" fill="${c}" opacity="${[null, .25, .1, .05][tierFade(n, tc)] || (dim ? .2 : isSel('node', n.id) ? 1 : .7)}"/>`;
+      h += `<rect x="${b.x}" y="${b.y}" width="${Math.max(2 / k, b.w)}" height="${Math.max(2 / k, b.h)}" rx="${1 / k}" fill="${c}"${own ? ' stroke="rgba(0,0,0,.28)" stroke-width=".6" vector-effect="non-scaling-stroke"' : ''} opacity="${[null, .25, .1, .05][tierFade(n, tc)] || (dim ? .2 : isSel('node', n.id) ? 1 : own ? .9 : .7)}"/>`;
     }
     $('#mmSvg').innerHTML = h + '</g><rect class="vp" rx="2"/>';
   } else mmFit(boxes, sr);
@@ -6183,10 +6187,27 @@ function minimapJump(e) {
   applyView(); autosaveSoon(); if (REF) refViewSoon();
 }
 $('#minimap').addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;   // (a right-click opens its menu instead of moving the map)
   const el = $('#minimap'); el.setPointerCapture(e.pointerId); minimapJump(e);
   const move = ev => minimapJump(ev), up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); };
   el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
 });
+// Right-click the minimap: colour its cards by their group (as the groups show on the map), or by the cards' own colours.
+$('#minimap').addEventListener('contextmenu', e => {
+  e.preventDefault(); e.stopPropagation();
+  const m = $('#mmMenu'), on = prefs.mmColor === 'card', t = y => `<span class="tick">${y ? '✓' : ''}</span>`;
+  m.innerHTML = '<div class="muted">Colour the minimap’s cards</div>'
+    + `<button class="btn" data-mmc="group">${t(!on)}By group</button><button class="btn" data-mmc="card">${t(on)}By the cards’ own colours</button>`;
+  m.hidden = false;
+  m.style.left = clamp(e.clientX - m.offsetWidth, 8, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = clamp(e.clientY - m.offsetHeight - 6, 8, innerHeight - m.offsetHeight - 8) + 'px';
+});
+$('#mmMenu').addEventListener('click', e => {
+  const b = e.target.closest('[data-mmc]'); if (!b) return;
+  $('#mmMenu').hidden = true;
+  prefs.mmColor = b.dataset.mmc === 'card' ? 'card' : 'group'; savePrefs(); renderMinimap();
+});
+document.addEventListener('pointerdown', e => { if (!$('#mmMenu').hidden && !e.target.closest('#mmMenu')) $('#mmMenu').hidden = true; }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#mmMenu').hidden = true; });
 
 // The column titles are clear (the box's frosting shows through them), so rows scrolling up under them are cut off
 // at the titles' bottom edge: the rows below the titles start scrollTop px down the table's body.
