@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c4lmrgJRxPcX6hx89b43wcMEsNnR3fw3HtGRIb5BVBg=' 'sha256-sWE6U8MmY7nRZPmmTqDK6+oSRRs6Q9iYimcofSwLTDs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UeRnHYHewvInV7uE1/AviBxKHFNVf05XKSbwg6tjvOE=' 'sha256-7TJLt3WHyfq2Ghq5/jD20rJiSy1xd0NEGhstyvwTMz0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -224,7 +224,9 @@ kbd{font-family:var(--ui);font-size:11px;background:var(--panel-2);border:1px so
 #links g.hl .hoop{stroke:var(--map-muted)}
 #links g.selected .hoop{stroke:var(--accent)}
 .nstar{margin-left:2px;opacity:.75}
-u.ul{text-decoration:underline;text-decoration-skip-ink:none;text-decoration-thickness:.07em;text-underline-offset:.14em}   /* underlined words: one even line */
+.rt{white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.rt:empty::before{content:attr(data-ph);opacity:.45;pointer-events:none}
+.rt u,u.ul{text-decoration:underline;text-decoration-skip-ink:none;text-decoration-thickness:.07em;text-underline-offset:.14em}   /* underlined words: one even line */
 body.picking,body.picking *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M2.5%2021.5l.8-3.6L13%208.2l2.8%202.8-9.7%209.7z'%20fill='white'%20stroke='black'%20stroke-width='1.4'%20stroke-linejoin='round'/%3E%3Cpath%20d='M12.6%207.8l2-2%203.6%203.6-2%202z'%20fill='black'%20stroke='black'%20stroke-width='1.2'%20stroke-linejoin='round'/%3E%3Cpath%20d='M15.4%205l2.4-2.4a2.3%202.3%200%200%201%203.3%203.3L18.7%208.3z'%20fill='black'%20stroke='white'%20stroke-width='1'%20stroke-linejoin='round'/%3E%3C/svg%3E") 3 21,crosshair!important}   /* the pipette: a pipette pointer everywhere (its tip picks) until you click something coloured, or Esc */
 .palette .psep{display:inline-block;width:1px;height:18px;background:rgba(255,255,255,.25);margin:0 4px;vertical-align:middle}
 .pickc svg{width:15px;height:15px}   /* a card with notes */
@@ -521,13 +523,13 @@ body.dimOpen #tierBar{display:none!important}
 .flist{display:flex;flex-direction:column;gap:6px;min-width:0}
 .flist .fitem{position:relative;padding-left:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:20px}
 .flist .fitem::before{content:'';position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}
-.flist .fitem:has(textarea){display:flex;gap:4px;align-items:flex-start}
-.flist .fitem textarea{flex:1;min-width:0;line-height:20px;white-space:pre-wrap}
+.flist .fitem:has(textarea),.flist .fitem:has(.rt){display:flex;gap:4px;align-items:flex-start}
+.flist .fitem textarea,.flist .fitem .rt{flex:1;min-width:0;line-height:20px;white-space:pre-wrap}
 .flist .fitem .btn.icon{flex:none;width:22px;height:22px;opacity:.6}
 .btn.fadd{align-self:flex-start;height:24px;padding:0 10px}
 .fieldgrid > span{line-height:20px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .fieldgrid .ed{font-size:var(--t-body);width:calc(100% + 7px);height:28px;padding:0 6px}
-.fieldgrid textarea.ed{height:auto;min-height:28px;padding:4px 6px;line-height:20px;resize:none;overflow:hidden;white-space:pre-wrap;box-sizing:border-box}
+.fieldgrid textarea.ed,.fieldgrid .ed.rt{height:auto;min-height:28px;padding:4px 6px;line-height:20px;resize:none;overflow:hidden;white-space:pre-wrap;box-sizing:border-box}
 .conn{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 4px 0 6px;margin:0 -6px;border-radius:var(--r-md)}
 .conn:hover{background:var(--hover)}
 .conn .dir{width:16px;flex:none;text-align:center;color:var(--faint)}
@@ -539,9 +541,10 @@ body.dimOpen #tierBar{display:none!important}
 :is(#detail,#scene) .edx:hover{outline-color:rgba(255,255,255,.38)}
 :is(#detail,#scene) .edx:focus{outline-color:rgba(255,255,255,.6);background:rgba(255,255,255,.04)}
 :is(#detail,#scene) .fieldgrid .edx{outline-offset:1px}
+:is(#detail,#scene) .rt.d-title.edx{flex:1;min-width:0;width:auto;font-weight:600;font-size:var(--t-body);outline-offset:3px;height:auto;min-height:22px;line-height:22px;white-space:pre-wrap;overflow:visible;text-overflow:clip}   /* the title being edited: all of it shows (a long one wraps) */
 :is(#detail,#scene) input.d-title.edx{flex:1;min-width:0;width:auto;font-weight:600;font-size:var(--t-body);outline-offset:3px;height:22px;line-height:22px}   /* the title: a taller box */
-:is(#detail,#scene) textarea.r-sum{margin-top:0;margin-bottom:12px;line-height:20px}
-:is(#detail,#scene) textarea.r-notes{white-space:pre-wrap;line-height:22px}
+:is(#detail,#scene) textarea.r-sum,:is(#detail,#scene) .rt.r-sum{margin-top:0;margin-bottom:12px;line-height:20px}
+:is(#detail,#scene) textarea.r-notes,:is(#detail,#scene) .rt.r-notes{white-space:pre-wrap;line-height:22px}
 .r-tags .chip{position:relative}
 .r-tags .chip .x{position:absolute;right:-7px;top:-7px;width:15px;height:15px;margin:0;border-radius:50%;background:#1e293b;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;opacity:0;cursor:pointer}
 .r-tags .chip:hover .x{opacity:1}
@@ -1149,7 +1152,7 @@ body.drop7 #mapName{min-width:60px}
 (() => {
   'use strict';
   const CFG_KEY = 'mmphone.v1', API = 'https://api.github.com', ROUNDS = 600000;
-  const P = window.PHONE = {on: true, version: '54 (30 Nov 2026, 14:04)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
+  const P = window.PHONE = {on: true, version: '55 (30 Nov 2026, 14:24)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
   let token = '', cfg = null, cur = null, saving = null, again = false, retryT = 0, saveT = 0, hiddenAt = 0;
 
   /* ---------- the key, locked with the passcode ---------- */
@@ -1840,9 +1843,116 @@ function ulOld(o) {   // maps from before: __words__ become underlined words
   if (o && typeof o === 'object') { const r = {}; for (const k in o) r[k] = /^(id|from|to|via|color|c)$/.test(k) ? o[k] : ulOld(o[k]); return r; }
   return o;
 }
+// Typing boxes that show underlines as real formatting (class rt: a contenteditable box, in place of a textarea or
+// input). The words in them are plain letters, so the spell checker reads them as usual; only the saved text carries
+// the underline marks. Each box answers .value (the saved form) like a textarea, so the rest of the app reads and
+// sets it the same way. richBoxes turns a pane's textareas and its card/line/sleeve title boxes into these.
+const rtHtml = v => String(v ?? '').split(UL_RUN).map((p, i) => i % 2 ? `<u>${esc(plain(p))}</u>` : esc(plain(p))).join('') + (String(v ?? '').endsWith('\n') ? '<br>' : '');
+const rtLastBr = (el, br) => { let x = el; while (x.lastChild) x = x.lastChild; return x === br; };   // (the browser's place-holder for an empty last line)
+function rtWalk(el, fn) {   // its pieces in order: text (underlined or not) and line breaks, each with where it starts
+  let at = 0, last = '';
+  const put = (s, node, ul) => { if (!s.length) return; fn({node, text: s, ul, at}); at += s.length; last = s.slice(-1); };
+  const go = (node, ul) => {
+    for (const c of node.childNodes) {
+      if (c.nodeType === 3) put(c.nodeValue, c, ul);
+      else if (c.nodeName === 'BR') { if (!rtLastBr(el, c)) put('\n', c, false); }
+      else if (c.nodeType === 1) {
+        if (/^(DIV|P)$/.test(c.nodeName) && at && last !== '\n') put('\n', c, false);   // (a line the browser put in a block of its own)
+        const td = c.style ? c.style.textDecorationLine || c.style.textDecoration || '' : '';
+        go(c, c.nodeName === 'U' || /underline/.test(td) ? true : /none/.test(td) ? false : ul);
+      }
+    }
+  };
+  go(el, false);
+}
+function richRead(el) { let out = ''; rtWalk(el, s => { out += s.ul ? ulMark(s.text) : plain(s.text); }); return out; }
+function rtOffset(el, node, off) {   // a spot in the box, counted in letters (line breaks one each)
+  const p = document.createRange(); p.setStart(node, off);
+  let res = null, end = 0;
+  rtWalk(el, s => {
+    if (res !== null) return;
+    if (s.node === node && node.nodeType === 3) { res = s.at + Math.min(off, s.text.length); return; }
+    if (p.comparePoint(s.node, 0) < 0) end = s.at + s.text.length; else res = s.at;
+  });
+  return res ?? end;
+}
+function rtSpot(el, n) {   // the other way: letters in, a spot in the box out
+  let r = null;
+  rtWalk(el, s => { if (r) return; if (s.node.nodeType === 3 ? n >= s.at && n <= s.at + s.text.length : n === s.at) r = s.node.nodeType === 3 ? [s.node, n - s.at] : [s.node.parentNode, [...s.node.parentNode.childNodes].indexOf(s.node)]; });
+  return r || [el, el.childNodes.length];
+}
+function rtSelect(el, a, b = a) {
+  const r = document.createRange(); r.setStart(...rtSpot(el, a)); r.setEnd(...rtSpot(el, b));
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+}
+function rtSel(el) {   // the selection in it, in letters (or the end, if it isn't in it)
+  const sel = getSelection(); if (!sel.rangeCount || !el.contains(sel.anchorNode)) { const L = plain(richRead(el)).length; return [L, L]; }
+  const r = sel.getRangeAt(0); return [rtOffset(el, r.startContainer, r.startOffset), rtOffset(el, r.endContainer, r.endOffset)];
+}
+function richInit(el, v) {
+  el.innerHTML = rtHtml(v);
+  Object.defineProperty(el, 'value', {configurable: true, get: () => richRead(el), set: x => { el.innerHTML = rtHtml(x); }});
+  Object.defineProperty(el, 'selectionStart', {configurable: true, get: () => rtSel(el)[0]});
+  Object.defineProperty(el, 'selectionEnd', {configurable: true, get: () => rtSel(el)[1]});
+  el.setSelectionRange = (a, b) => { const L = plain(richRead(el)).length; rtSelect(el, Math.min(a, L), Math.min(b, L)); };
+  el.select = () => { const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); };
+}
+const RICH_SEL = 'textarea.ed, textarea.edx, input.edx[data-k="title"], input.ed[data-lk="label"], input.edx[data-svp="title"]';
+function richBoxes(root) {
+  for (const t of root.querySelectorAll(RICH_SEL)) {
+    const d = document.createElement('div');
+    for (const a of t.attributes) if (!['rows', 'type', 'value', 'placeholder', 'spellcheck', 'autocomplete'].includes(a.name)) d.setAttribute(a.name, a.value);
+    d.classList.add('rt'); if (t.tagName === 'INPUT') d.classList.add('one');
+    if (t.placeholder) d.dataset.ph = t.placeholder;
+    d.contentEditable = 'true'; d.spellcheck = true; d.setAttribute('role', 'textbox'); if (t.tagName !== 'INPUT') d.setAttribute('aria-multiline', 'true');
+    richInit(d, t.value);
+    t.replaceWith(d);
+  }
+}
+// What these boxes take: a new line is a plain line break (one-line boxes take none); pasted or dropped text comes in
+// as plain words (its underlines kept, if it came from a map); bold, italics and other formatting stay out.
+document.addEventListener('beforeinput', e => {
+  const el = e.target.closest && e.target.closest('.rt'); if (!el) return;
+  const t = e.inputType;
+  if (t === 'insertParagraph' || t === 'insertLineBreak') { e.preventDefault(); if (!el.classList.contains('one')) document.execCommand('insertLineBreak'); }
+  else if (t.startsWith('format') || t === 'insertFromDrop') e.preventDefault();
+}, true);
+document.addEventListener('paste', e => {
+  const el = e.target.closest && e.target.closest('.rt'); if (!el) return;
+  e.preventDefault();
+  let s = (e.clipboardData && e.clipboardData.getData('text/plain') || '').replace(/\r\n?/g, '\n');
+  if (el.classList.contains('one')) s = s.replace(/\n+/g, ' ');
+  if (s) document.execCommand('insertHTML', false, rtHtml(s.replace(/\n$/, '')).replace(/\n/g, '<br>'));
+}, true);
+document.addEventListener('input', e => {   // emptied: truly empty, so its grey hint shows again
+  const el = e.target.closest && e.target.closest('.rt'); if (el && !el.textContent && el.innerHTML) el.innerHTML = '';
+}, true);
+function richUnderline(el) {   // Ctrl+U in one of these boxes (as below: the selection, or the word at the cursor)
+  const v = richRead(el), cs = [];
+  for (let i = 0; i < v.length; i++) { if (v[i] === UL) { if (cs.length) cs[cs.length - 1].u = true; } else cs.push({c: v[i], u: false}); }
+  let [a, b] = rtSel(el); if (a > b) [a, b] = [b, a];
+  const wordy = i => cs[i] && /[\p{L}\p{N}'’_-]/u.test(cs[i].c);
+  if (a === b) { while (a > 0 && wordy(a - 1)) a--; while (b < cs.length && wordy(b)) b++; }
+  const letters = cs.slice(a, b).filter(x => x.c.trim()); if (!letters.length) return true;
+  if (letters.every(x => x.u)) cs.slice(a, b).forEach(x => { x.u = false; });   // all underlined already: take it off
+  else {
+    for (let i = a; i < b; i++) cs[i].u = cs[i].c !== '\n';
+    for (let s = a; s < b;) {   // (spaces at either end of each line stay plain)
+      let e = s; while (e < b && cs[e].c !== '\n') e++;
+      let i = s; while (i < e && !cs[i].c.trim()) cs[i++].u = false;
+      let j = e; while (j > i && !cs[j - 1].c.trim()) cs[--j].u = false;
+      s = e + 1;
+    }
+  }
+  el.innerHTML = rtHtml(cs.map(x => x.c + (x.u ? UL : '')).join(''));   // (straight in: the boxes on the map have no .value)
+  el.focus(); rtSelect(el, b);
+  el.dispatchEvent(new Event('input', {bubbles: true}));
+  return true;
+}
 // Ctrl+U in any typing box: underline the selected words (or the word at the cursor), or take the underline off if
 // they're all underlined already. The cursor goes just after them, so what you type next is plain.
 function toggleUnderline(el) {
+  if (el.closest('.rt')) return richUnderline(el.closest('.rt'));
   const box = el.matches('input, textarea');
   if (box && el.type && !['text', 'search', 'textarea'].includes(el.type)) return false;
   let v, a, b;
@@ -4020,8 +4130,8 @@ function renderMap() {
     if (!rl) h += cardMarks(n);   // its marks, in its top-right corner (see MARK_ICONS)
     if (n.inner) h += `<div class="liftW${primaryTag(n) ? '' : ' same'}"><div class="lift" style="background:${primaryTag(n) ? strip : cardFill(n.color)}" title="Lift the lid: go inside this card${n.inner.nodes.length ? ` (${countDeep(n.inner.nodes)} card${countDeep(n.inner.nodes) === 1 ? '' : 's'})` : ''}"></div></div>`;
     if (cardEdit === n.id) {   // editing on the card: title and summary become typing boxes
-      h += `<div class="c-title c-ed" contenteditable="plaintext-only" data-ck="title" data-ph="Untitled">${esc(n.title)}</div>`;
-      h += `<div class="c-summary c-ed" contenteditable="plaintext-only" data-ck="summary" data-ph="Add a summary">${esc(n.summary)}</div>`;
+      h += `<div class="c-title c-ed rt one" contenteditable="true" spellcheck="true" data-ck="title" data-ph="Untitled">${rtHtml(n.title)}</div>`;   // (underlines shown as real formatting: see richBoxes)
+      h += `<div class="c-summary c-ed rt" contenteditable="true" spellcheck="true" data-ck="summary" data-ph="Add a summary">${rtHtml(n.summary)}</div>`;
     } else {
       h += `<div class="c-title">${n.title ? markText(n.title) : '<i>Untitled</i>'}${n.summary ? '' : noteStar(n)}</div>`;
       if (n.summary) h += `<div class="c-summary">${markText(n.summary)}${noteStar(n)}</div>`;   // cards show their title and summary (and * if there's more inside: notes or fields)
@@ -6456,7 +6566,7 @@ function setTagFilter(tag) {
 }
 
 /* ---------- card panel: the card itself, edited in place ---------- */
-function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + (t.classList.contains('edx') ? 0 : 2) + 'px'; }
+function grow(t) { if (t.tagName !== 'TEXTAREA') return; t.style.height = 'auto'; t.style.height = t.scrollHeight + (t.classList.contains('edx') ? 0 : 2) + 'px'; }
 // Re-drawing the panel keeps its scroll position while you stay on the same thing in the same mode;
 // opening something else, or switching between reading and editing, starts at the top.
 function renderPanel() {
@@ -6487,7 +6597,8 @@ function renderRefPeek(box, p) {
     </div>`;
 }
 document.addEventListener('click', e => { if (e.target.closest('#detail [data-peek="close"]')) { refPeek = null; renderPanel(); } });
-function renderPanelContent() {
+function renderPanelContent() { renderPanelInner(); richBoxes($('#detail')); }   // (its typing boxes show underlines as real formatting)
+function renderPanelInner() {
   const box = $('#detail'), n = selNode();
   box.hidden = !!sideOpen();
   if (refPeek && !n && !selected && !tagPane && !sleeveSel && !sketchSel && refOn() && !refExt) { renderRefPeek(box, refPeek); return; }
@@ -6564,7 +6675,7 @@ function renderCard(box, n, edit) {
           <button class="btn danger" data-act="delete" title="Delete this card (you can undo)">Delete</button>
         </div></div>` : ''}
     </div>`;
-  box.querySelectorAll('textarea').forEach(grow);
+  richBoxes(box); box.querySelectorAll('textarea').forEach(grow);
 }
 // The details box's handlers, kept as they're added (the scene box inside a box runs the same ones: see sceneEvent).
 const panelHandlers = {};
@@ -6707,7 +6818,7 @@ function renderOther(box) {
     tagPane = null;
     box.innerHTML = head('<span class="label">Details</span>', '') + `<div class="p-body"><div class="muted">Click a card, a line or a tag to see it here.<br><br>Double-click the map (or press N) to add a card. Press ? for help.</div></div>`;
   }
-  box.querySelectorAll('textarea').forEach(grow);
+  richBoxes(box); box.querySelectorAll('textarea').forEach(grow);
 }
 function openTag(name) {
   if (state.settings.paneHidden) setPaneHidden(false);
@@ -6759,12 +6870,12 @@ detail.addEventListener('click', e => {
 detail.addEventListener('input', e => {
   if (selNode()) return;
   const t = e.target, l = selected && selected.type === 'link' ? getLink(selected.id) : null;
-  if (t.dataset.lf && l) { pushUndo('lf:' + l.id + t.dataset.lf); l[t.dataset.lf] = t.value; if (t.tagName === 'TEXTAREA') grow(t); changed('panel'); }
+  if (t.dataset.lf && l) { pushUndo('lf:' + l.id + t.dataset.lf); l[t.dataset.lf] = t.value; grow(t); changed('panel'); }
   else if (t.dataset.tg === 'note') { const tg = state.tags.find(x => x.name === tagPane); if (tg) { pushUndo('tn:' + tg.name); if (t.value.trim()) tg.note = t.value; else delete tg.note; grow(t); changed('panel'); } }
   else if (t.dataset.tg === 'color') { const tg = state.tags.find(x => x.name === tagPane); if (tg) { pushUndo('tc:' + tg.name); tg.color = safeColor(t.value); changed('panel'); } }
 });
 detail.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey && e.target.matches && e.target.matches('textarea[data-lf="label"]')) { e.preventDefault(); e.target.blur(); }
+  if (e.key === 'Enter' && !e.shiftKey && e.target.matches && e.target.matches('[data-lf="label"]')) { e.preventDefault(); e.target.blur(); }
 });
 detail.addEventListener('change', e => {
   const cl = selected && selected.type === 'link' ? getLink(selected.id) : null;
@@ -6899,7 +7010,7 @@ detail.addEventListener('click', e => {
   pushUndo(); const a = Array.isArray(n.fields[f]) ? n.fields[f] : (n.fields[f] = []);
   if (b.dataset.liadd !== undefined) a.push(''); else { a.splice(+b.dataset.lidel, 1); if (!a.length) delete n.fields[f]; }
   changed();
-  if (b.dataset.liadd !== undefined) setTimeout(() => { const ts = pane.querySelectorAll(`textarea[data-field="${CSS.escape(f)}"]`), t = ts[ts.length - 1]; if (t) t.focus(); }, 0);
+  if (b.dataset.liadd !== undefined) setTimeout(() => { const ts = pane.querySelectorAll(`[data-field="${CSS.escape(f)}"]`), t = ts[ts.length - 1]; if (t) t.focus(); }, 0);
 });
 // Making a card a shoebox, or a shoebox a plain card. If it still holds cards or drawings, you're asked what to do
 // with them: move them out beside it (the default) or delete them.
@@ -6968,7 +7079,7 @@ detail.addEventListener('click', e => {
     if (panelMode === 'read' && !(getLink(id) || {}).note) return;
     open ? openLinks.add(id) : openLinks.delete(id);
     renderPanel();
-    if (open) { const t = detail.querySelector(`textarea[data-link="${CSS.escape(id)}"]`); if (t) t.focus(); }
+    if (open) { const t = detail.querySelector(`.rt[data-link="${CSS.escape(id)}"], textarea[data-link="${CSS.escape(id)}"]`); if (t) t.focus(); }
     return;
   }
   const b = e.target.closest('button, .chip, .x, .mkp'); if (!b) return;
@@ -10863,7 +10974,7 @@ function renderSketches() {
   $('#sketch').innerHTML = all.filter(d => d.t !== 'text').map(d => sketchSvg(skLive(d))).join('');
   const box = $('#sketchText');
   if (sketchEditing && box.querySelector(`[data-skid="${CSS.escape(sketchEditing)}"]`)) { renderSketchSel(); return; }   // don't rebuild the text being typed
-  box.innerHTML = all.filter(d => d.t === 'text').map(skLive).map(d => `<div class="sk-text${d.bubble ? ' bubble' : ''}${d.id === sketchSel ? ' picked' : ''}${multiSk.has(d.id) ? ' msel' : ''}" data-skid="${esc(d.id)}" style="left:${d.x}px;top:${d.y}px;${d.bubble ? `--skc:${d.c}` : `color:${d.c}`};font-size:${d.size || 24}px${d.r ? `;transform:rotate(${d.r}deg)` : ''}">${esc(d.text)}</div>`).join('');
+  box.innerHTML = all.filter(d => d.t === 'text').map(skLive).map(d => `<div class="sk-text${d.bubble ? ' bubble' : ''}${d.id === sketchSel ? ' picked' : ''}${multiSk.has(d.id) ? ' msel' : ''}" data-skid="${esc(d.id)}" style="left:${d.x}px;top:${d.y}px;${d.bubble ? `--skc:${d.c}` : `color:${d.c}`};font-size:${d.size || 24}px${d.r ? `;transform:rotate(${d.r}deg)` : ''}">${rtHtml(d.text)}</div>`).join('');   // (underlines as real formatting)
   for (const el of box.children) skMeasure.set(el.dataset.skid, {w: el.offsetWidth, h: el.offsetHeight});
   renderSketchSel();
 }
@@ -10903,9 +11014,9 @@ function startSketchText(d) {   // type into a piece of floating text, right on 
   sketchEditing = d.id; renderSketches();
   let el = $('#sketchText').querySelector(`[data-skid="${CSS.escape(d.id)}"]`);
   if (!el) { sketchEditing = null; renderSketches(); el = $('#sketchText').querySelector(`[data-skid="${CSS.escape(d.id)}"]`); sketchEditing = d.id; }
-  el.setAttribute('contenteditable', 'plaintext-only'); el.focus({preventScroll: true});   // (without this the browser scrolls the whole map to show it)
+  el.setAttribute('contenteditable', 'true'); el.classList.add('rt'); el.focus({preventScroll: true});   // (without this the browser scrolls the whole map to show it)
   const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-  el.oninput = () => { pushUndo('sktext:' + d.id); d.text = el.innerText.replace(/\n$/, ''); markDirty(); };
+  el.oninput = () => { pushUndo('sktext:' + d.id); d.text = richRead(el); markDirty(); };
   el.onblur = () => finishSketchText();
 }
 function finishSketchText() {
@@ -11056,7 +11167,7 @@ function endCardEdit() { if (!cardEdit) return; cardEdit = null; renderMap(); }
 cardsEl.addEventListener('input', e => {
   const el = e.target.closest('[data-ck]'), n = cardEdit && getNode(cardEdit); if (!el || !n) return;
   pushUndo('ced:' + n.id + el.dataset.ck);
-  n[el.dataset.ck] = el.dataset.ck === 'title' ? el.textContent.replace(/\n/g, ' ') : blankless(el.innerText.replace(/\n$/, ''));   // the summary keeps its line breaks
+  n[el.dataset.ck] = el.dataset.ck === 'title' ? richRead(el).replace(/\n/g, ' ') : blankless(richRead(el));   // the summary keeps its line breaks
   markDirty(); renderLinks(); renderIndex(); renderPanel();
 });
 cardsEl.addEventListener('keydown', e => {
