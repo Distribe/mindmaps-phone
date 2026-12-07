@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fpSmAWcmJag2lqc6lXwbIZlNP6BoYjrq4kCgtaUWPpw=' 'sha256-l+oqzNvQ8CEMy5rumNtArtbV7XDCN+u7/8p1FWlLhkA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YD74+r8WIUsb1ujWYuno2PKdIRMkzqaRF/rJOGldziM=' 'sha256-j+MgFS0I1WO1dqV1Q9cczkOt5Ow1Ey2NV7lki/I18SA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -541,8 +541,7 @@ body.dimOpen #tierBar{display:none!important}
 :is(#detail,#scene) .edx:hover{outline-color:rgba(255,255,255,.38)}
 :is(#detail,#scene) .edx:focus{outline-color:rgba(255,255,255,.6);background:rgba(255,255,255,.04)}
 :is(#detail,#scene) .fieldgrid .edx{outline-offset:1px}
-:is(#detail,#scene) .p-body > .d-title.t-edit{display:block;flex:none;width:auto;height:auto;min-height:22px;line-height:22px;margin:0 -7px 12px;font-weight:600;font-size:var(--t-body);outline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* the title being edited sits at the top of the scrolling part: one line (cut off with …) until you click in it */
-:is(#detail,#scene) .p-body > .d-title.t-edit:focus{white-space:pre-wrap;overflow:visible;text-overflow:clip}   /* typing in it: all of it shows, wrapping, pushing the rest down */
+:is(#detail,#scene) .p-body > .d-title.t-edit{display:block;flex:none;width:auto;height:auto;min-height:22px;line-height:22px;margin:0 -7px 12px;font-weight:600;font-size:var(--t-body);outline-offset:3px;white-space:pre-wrap;overflow:visible;text-overflow:clip}   /* the title being edited sits at the top of the scrolling part, all of it showing (wrapping), pushing the rest down */
 :is(#detail,#scene) .p-head .h-cap{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* a narrow box: the words shrink (…), the buttons keep their room */
 :is(#detail,#scene) .p-head .h-echo{display:none}
 :is(#detail,#scene).t-gone .p-head .h-echo{display:block}   /* scrolled past the title: the top bar shows it (one line) so you know what you're editing */
@@ -1157,7 +1156,7 @@ body.drop7 #mapName{min-width:60px}
 (() => {
   'use strict';
   const CFG_KEY = 'mmphone.v1', API = 'https://api.github.com', ROUNDS = 600000;
-  const P = window.PHONE = {on: true, version: '57 (07 Dec 2026, 11:20)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
+  const P = window.PHONE = {on: true, version: '58 (07 Dec 2026, 13:40)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
   let token = '', cfg = null, cur = null, saving = null, again = false, retryT = 0, saveT = 0, hiddenAt = 0;
 
   /* ---------- the key, locked with the passcode ---------- */
@@ -6655,7 +6654,7 @@ function renderCard(box, n, edit) {
       ${edit ? `<input type="text" class="d-title edx t-edit" data-k="title" value="${esc(n.title)}" placeholder="Untitled" spellcheck="true">` : ''}
       ${tagRow(n)}
       ${ancRow(n)}
-      ${n.summary ? text('summary', 'r-sum', n.summary, 'A short summary, shown on the map (Enter for a new line)') : ''}
+      ${n.summary ? (edit ? '<div class="sec" style="margin-top:10px">Subtitle</div>' : '') + text('summary', 'r-sum', n.summary, 'A short summary, shown on the map (Enter for a new line)') : ''}
       ${shownF.length ? `<div class="fieldgrid" style="margin-top:4px">${shownF.map(fieldRow).join('')}</div>` : ''}
       ${n.details ? `<div class="sec">Notes</div>${text('details', 'r-notes', n.details, 'Arguments, quotations, sources, open questions…')}` : ''}
       ${conns.length ? `<div class="sec">Connections <span class="count">${conns.length}</span></div>` + conns.map(l => {
@@ -6668,7 +6667,7 @@ function renderCard(box, n, edit) {
       }).join('') : ''}
       ${empty && !edit ? '<span class="muted" data-edit="summary">Nothing more on this card yet. Press Edit (or double-click here) to add a summary, notes, tags or connections.</span>' : ''}
       ${edit ? `<div class="edit-extra">
-        ${!n.summary ? `<div class="sec">Summary</div><textarea class="ed s" data-k="summary" rows="1" placeholder="A short summary, shown on the map (Enter for a new line)"></textarea>` : ''}
+        ${!n.summary ? `<div class="sec">Subtitle</div><textarea class="ed s" data-k="summary" rows="1" placeholder="A short summary, shown on the map (Enter for a new line)"></textarea>` : ''}
         ${!n.details ? `<div class="sec">Notes</div><textarea class="ed n" data-k="details" placeholder="Arguments, quotations, sources, open questions…"></textarea>` : ''}
         ${empties.length ? `<div class="sec">Fields</div><div class="fieldgrid">${empties.map(f => isList(f) ? `<span>${esc(f)}</span><div><button class="btn fadd" data-liadd="${esc(f)}">+ Add</button></div>` : `<span>${esc(f)}</span><textarea class="ed" data-field="${esc(f)}" rows="1" placeholder="–"></textarea>`).join('')}</div>` : ''}
         <div class="sec">Add</div>
@@ -6684,16 +6683,15 @@ function renderCard(box, n, edit) {
   richBoxes(box); box.querySelectorAll('textarea').forEach(grow); titleEcho(box);
 }
 // While a title is being edited (at the top of the panel's scrolling part), the top bar says "Editing card"; once
-// you scroll past the title box, the bar shows the title itself, on one line, so you can still see what you're in.
+// the top of the title box goes under the bar (scrolling down), the bar shows the title itself, on one line, so
+// you can still see what you're in.
 function titleEcho(box) {
-  if (box._teo) box._teo.disconnect();
   box.classList.remove('t-gone');
   const t = box.querySelector('.p-body > .t-edit'), h = box.querySelector('.p-head .h-echo'), body = box.querySelector('.p-body');
   if (!t || !h || !body) return;
   const set = () => { h.textContent = plain(t.value || '').replace(/\s+/g, ' ').trim() || t.dataset.ph || ''; };
-  set(); t.addEventListener('input', set);
-  box._teo = new IntersectionObserver(([e]) => box.classList.toggle('t-gone', !e.isIntersecting), {root: body});
-  box._teo.observe(t);
+  const look = () => box.classList.toggle('t-gone', t.getBoundingClientRect().top < body.getBoundingClientRect().top - 2);
+  set(); look(); t.addEventListener('input', set); body.addEventListener('scroll', look, {passive: true});
 }
 // The details box's handlers, kept as they're added (the scene box inside a box runs the same ones: see sceneEvent).
 const panelHandlers = {};
