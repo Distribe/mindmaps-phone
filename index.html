@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCSVD61K1RXZt1nDJKGk9YwF5WXjuY2cAk4G48Fn8A8=' 'sha256-7TJLt3WHyfq2Ghq5/jD20rJiSy1xd0NEGhstyvwTMz0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fpSmAWcmJag2lqc6lXwbIZlNP6BoYjrq4kCgtaUWPpw=' 'sha256-l+oqzNvQ8CEMy5rumNtArtbV7XDCN+u7/8p1FWlLhkA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://api.github.com; frame-src 'self'; child-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -541,7 +541,12 @@ body.dimOpen #tierBar{display:none!important}
 :is(#detail,#scene) .edx:hover{outline-color:rgba(255,255,255,.38)}
 :is(#detail,#scene) .edx:focus{outline-color:rgba(255,255,255,.6);background:rgba(255,255,255,.04)}
 :is(#detail,#scene) .fieldgrid .edx{outline-offset:1px}
-:is(#detail,#scene) .p-head:has(.rt.d-title){height:auto;min-height:var(--h-bar);padding-top:7px;padding-bottom:7px;box-sizing:border-box;flex-wrap:wrap;row-gap:8px}   /* the top bar grows with a long title being edited, pushing the rest down (a narrow box: its buttons go onto a row of their own) */:is(#detail,#scene) .rt.d-title.edx{flex:1;min-width:min(160px,60%);width:auto;font-weight:600;font-size:var(--t-body);outline-offset:3px;height:auto;min-height:22px;line-height:22px;white-space:pre-wrap;overflow:visible;text-overflow:clip}   /* the title being edited: all of it shows (a long one wraps) */
+:is(#detail,#scene) .p-body > .d-title.t-edit{display:block;flex:none;width:auto;height:auto;min-height:22px;line-height:22px;margin:0 -7px 12px;font-weight:600;font-size:var(--t-body);outline-offset:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* the title being edited sits at the top of the scrolling part: one line (cut off with …) until you click in it */
+:is(#detail,#scene) .p-body > .d-title.t-edit:focus{white-space:pre-wrap;overflow:visible;text-overflow:clip}   /* typing in it: all of it shows, wrapping, pushing the rest down */
+:is(#detail,#scene) .p-head .h-cap{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* a narrow box: the words shrink (…), the buttons keep their room */
+:is(#detail,#scene) .p-head .h-echo{display:none}
+:is(#detail,#scene).t-gone .p-head .h-echo{display:block}   /* scrolled past the title: the top bar shows it (one line) so you know what you're editing */
+:is(#detail,#scene).t-gone .p-head .h-cap{display:none}
 :is(#detail,#scene) input.d-title.edx{flex:1;min-width:0;width:auto;font-weight:600;font-size:var(--t-body);outline-offset:3px;height:22px;line-height:22px}   /* the title: a taller box */
 :is(#detail,#scene) textarea.r-sum,:is(#detail,#scene) .rt.r-sum{margin-top:0;margin-bottom:12px;line-height:20px}
 :is(#detail,#scene) textarea.r-notes,:is(#detail,#scene) .rt.r-notes{white-space:pre-wrap;line-height:22px}
@@ -1152,7 +1157,7 @@ body.drop7 #mapName{min-width:60px}
 (() => {
   'use strict';
   const CFG_KEY = 'mmphone.v1', API = 'https://api.github.com', ROUNDS = 600000;
-  const P = window.PHONE = {on: true, version: '56 (06 Dec 2026, 22:06)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
+  const P = window.PHONE = {on: true, version: '57 (07 Dec 2026, 11:20)'};   // (filled in by build_phone.py: a number that goes up each time the page is published, and when)
   let token = '', cfg = null, cur = null, saving = null, again = false, retryT = 0, saveT = 0, hiddenAt = 0;
 
   /* ---------- the key, locked with the passcode ---------- */
@@ -6632,7 +6637,7 @@ function renderCard(box, n, edit) {
   const strip = primaryTag(n) ? tagColor(primaryTag(n)) : 'var(--line)';
   const others = state.nodes.filter(o => o.id !== n.id && !conns.some(l => l.from === o.id || l.to === o.id)).sort((a, b) => (a.title || '').localeCompare(b.title || ''));
   const empty = !n.summary && !n.tags.length && !shownF.length && !n.details && !conns.length;
-  const title = edit ? `<input type="text" class="d-title edx" data-k="title" value="${esc(n.title)}" placeholder="Untitled" spellcheck="true">`
+  const title = edit ? `<span class="label h-cap">Editing card</span><div class="d-title h-echo"></div><span class="grow"></span>`   // (the title box itself is the first thing in the body)
                      : `<div class="d-title" data-edit="title">${n.title ? markText(n.title) : '<i>Untitled</i>'}</div>`;
   const btn = edit ? `<button class="btn accent" data-act="read" title="Back to reading (Esc)">Done</button>`
                    : `<button class="btn solid" data-act="edit" title="Edit this card (E, or double-click anything here)">Edit</button>`;
@@ -6647,6 +6652,7 @@ function renderCard(box, n, edit) {
   const fieldRow = f => isMark(f) ? markRow(f) : isList(f) ? listRow(f) : `<span>${esc(f)}</span>` + (edit ? `<textarea class="edx" data-field="${esc(f)}" rows="1" placeholder="–">${esc(n.fields[f] ?? '')}</textarea>` : `<div data-edit="f:${esc(f)}">${markText(n.fields[f])}</div>`);
   box.innerHTML = `<div class="p-head"><span class="strip" style="background:${strip}"></span>${title}${canEject() ? EJECT_BTN : ''}${BOX_BTN(n)}${btn}${FOCUS_BTN(focusMode)}${minBtn()}</div>
     <div class="p-body">
+      ${edit ? `<input type="text" class="d-title edx t-edit" data-k="title" value="${esc(n.title)}" placeholder="Untitled" spellcheck="true">` : ''}
       ${tagRow(n)}
       ${ancRow(n)}
       ${n.summary ? text('summary', 'r-sum', n.summary, 'A short summary, shown on the map (Enter for a new line)') : ''}
@@ -6675,7 +6681,19 @@ function renderCard(box, n, edit) {
           <button class="btn danger" data-act="delete" title="Delete this card (you can undo)">Delete</button>
         </div></div>` : ''}
     </div>`;
-  richBoxes(box); box.querySelectorAll('textarea').forEach(grow);
+  richBoxes(box); box.querySelectorAll('textarea').forEach(grow); titleEcho(box);
+}
+// While a title is being edited (at the top of the panel's scrolling part), the top bar says "Editing card"; once
+// you scroll past the title box, the bar shows the title itself, on one line, so you can still see what you're in.
+function titleEcho(box) {
+  if (box._teo) box._teo.disconnect();
+  box.classList.remove('t-gone');
+  const t = box.querySelector('.p-body > .t-edit'), h = box.querySelector('.p-head .h-echo'), body = box.querySelector('.p-body');
+  if (!t || !h || !body) return;
+  const set = () => { h.textContent = plain(t.value || '').replace(/\s+/g, ' ').trim() || t.dataset.ph || ''; };
+  set(); t.addEventListener('input', set);
+  box._teo = new IntersectionObserver(([e]) => box.classList.toggle('t-gone', !e.isIntersecting), {root: body});
+  box._teo.observe(t);
 }
 // The details box's handlers, kept as they're added (the scene box inside a box runs the same ones: see sceneEvent).
 const panelHandlers = {};
@@ -6766,9 +6784,9 @@ function renderOther(box) {
     // description, and Delete at the bottom.
     const types = [['to', '→ One way'], ['both', '↔ Both ways'], ['none', '— No arrow'], ['close', '═ Close link']];
     const choice = (attr, opts, cur) => `<div class="seg linktype">${opts.map(([v, txt, tip]) => `<button class="btn ${cur === v ? 'on' : ''}" ${attr}="${v}" title="${tip}">${txt}</button>`).join('')}</div>`;
-    const title = edit ? `<textarea class="d-title edx" data-lf="label" rows="1" placeholder="Label, e.g. challenges" title="Shift+Enter: a new line" style="resize:none;overflow:hidden">${esc(l.label)}</textarea>`
+    const title = edit ? `<textarea class="d-title edx t-edit" data-lf="label" rows="1" placeholder="Label, e.g. challenges" title="Shift+Enter: a new line" style="resize:none;overflow:hidden">${esc(l.label)}</textarea>`
                        : `<div class="d-title" data-edit="label">${l.label ? esc(l.label) : 'Connection'}</div>`;
-    box.innerHTML = `<div class="p-head">${title}${minBtn()}</div><div class="p-body">${ends}
+    box.innerHTML = `<div class="p-head"><span class="label h-cap">Connection</span><div class="d-title h-echo"></div><span class="grow"></span>${minBtn()}</div><div class="p-body">${title}${ends}
         <div class="revrow"><button class="btn solid" data-o="flip" title="Swap which end the arrow points to">⇄ Reverse direction</button></div>
         <div class="sec">Type of link</div>
         ${choice('data-dir', types.map(([d, txt]) => [d, txt, 'Change the type of link']), l.dir)}
@@ -6818,7 +6836,7 @@ function renderOther(box) {
     tagPane = null;
     box.innerHTML = head('<span class="label">Details</span>', '') + `<div class="p-body"><div class="muted">Click a card, a line or a tag to see it here.<br><br>Double-click the map (or press N) to add a card. Press ? for help.</div></div>`;
   }
-  richBoxes(box); box.querySelectorAll('textarea').forEach(grow);
+  richBoxes(box); box.querySelectorAll('textarea').forEach(grow); titleEcho(box);
 }
 function openTag(name) {
   if (state.settings.paneHidden) setPaneHidden(false);
